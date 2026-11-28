@@ -12,14 +12,7 @@
 - `截图/题一延迟取消`、`截图/题二顺序消息`、`截图/编译与测试` 保存真实本地控制台原图，同名 TXT 是完整可复制文字。`截图文字汇总.txt` 汇总所有截图文字。
 - `验证日志` 保留真实应用日志、两个验证脚本输出、结构化结果及 JUnit 汇总；整体 Word 报告和提交 ZIP 另作平台附件。
 
-在本机复现时，若 Maven 的全局设置包含 Windows 路径，请使用所附设置文件覆盖用户与全局配置，避免 WSL 错用 Windows 本地仓库路径：
-
-```bash
-export MAVEN_BIN=/mnt/d/maven/apache-maven-3.9.9-bin/apache-maven-3.9.9/bin/mvn
-export MAVEN_SETTINGS="$PWD/scripts/maven-settings.xml"
-export MAVEN_LOCAL_REPO=/tmp/rocketmq-order-maven
-bash scripts/run.sh
-```
+在本机复现时，需要使用所附设置文件覆盖 Maven 用户与全局配置，避免 WSL 错用 Windows 本地仓库路径。请执行下文“构建与启动”的完整命令块，其中先设置 Maven、独立 Topic 和消费组，再启动应用。
 
 本次实测使用的独立 Topic 是 `OrderDelayLab20261128_R1` 和 `OrderSequenceLab20261128_R1`，运行 ID 为 `20261128_R1`。复现时请使用 README 后文命令生成新的 Topic、组和订单 ID。
 
@@ -88,6 +81,9 @@ WHERE order_id = ? AND status = 'UNPAID'
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export PATH="$JAVA_HOME/bin:$PATH"
+export MAVEN_BIN=/mnt/d/maven/apache-maven-3.9.9-bin/apache-maven-3.9.9/bin/mvn
+export MAVEN_SETTINGS="$PWD/scripts/maven-settings.xml"
+export MAVEN_LOCAL_REPO=/tmp/rocketmq-order-maven
 run_id="$(date +%Y%m%d%H%M%S)"
 export MQ_NAMESRV=172.30.82.11:9876
 export MQ_DELAY_TOPIC="OrderDelayLab20261128_${run_id}"
