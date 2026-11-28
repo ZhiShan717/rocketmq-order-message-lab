@@ -1,0 +1,31 @@
+{
+  "runId": "20261128_R1",
+  "early": {
+    "U-20261128_R1": "UNPAID",
+    "P-20261128_R1": "PAID"
+  },
+  "receipts": {
+    "U-20261128_R1": {
+      "orderId": "U-20261128_R1",
+      "before": "UNPAID",
+      "after": "CANCELLED",
+      "cancelled": true,
+      "elapsedMs": 30945,
+      "queueId": 2,
+      "queueOffset": 0
+    },
+    "P-20261128_R1": {
+      "orderId": "P-20261128_R1",
+      "before": "PAID",
+      "after": "PAID",
+      "cancelled": false,
+      "elapsedMs": 30400,
+      "queueId": 0,
+      "queueOffset": 0
+    }
+  },
+  "final": {
+    "U-20261128_R1": "CANCELLED",
+    "P-20261128_R1": "PAID"
+  }
+}

@@ -1,0 +1,10 @@
+/target/
+*.log
+*.docx
+*.pdf
+.idea/
+.vscode/
+/.runtime/
+__pycache__/
+*.pyc
+/提交记录.txt

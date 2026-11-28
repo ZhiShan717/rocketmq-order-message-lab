@@ -1,0 +1,93 @@
+RocketMQ 订单消息作业 截图文字汇总
+
+题目截图原文
+1.用延迟消息实现“下单超时取消”：下单时发一条延迟消息（用 30s 级别便于测试），消费端收到后查订单状态，未支付则取消。写出 Producer、Consumer 和订单状态判断逻辑，提交 Git。
+
+2.用顺序消息实现订单状态流转“创建→支付→发货”不乱序：发送端按 orderId 做 hashKey，消费端设 ORDERLY，打印消费顺序证明同一订单的三条消息严格有序。提交 Git。
+
+JDK21 编译与测试通过
+截图文件：截图/编译与测试/01_JDK21与测试通过.png
+
+lab$ /usr/lib/jvm/java-21-openjdk-amd64/bin/java -version; cat 验证日志/build-summary.txt
+openjdk version "21.0.13.0.3" 2026-10-24
+OpenJDK Runtime Environment (build 21.0.13.0.3+1-1-26.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-26.04.1-Ubuntu, mixed mode, sharing)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.265 s - in com.example.ordermq.MessageJsonTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.897 s - in com.example.ordermq.OrderRepositoryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s - in com.example.ordermq.SequenceTrackerTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  04:43 min
+[INFO] Finished at: 2026-11-28T22:32:07+08:00
+lab$
+
+题一 十秒时尚未投递
+截图文件：截图/题一延迟取消/01_十秒时尚未投递.png
+
+lab$ LAB_RUN_ID=20261128_R1 python3 -u scripts/verify_delay.py 验证日志/delay-result.json | tee 验证日志/delay-console.txt
+TASK 1  REAL ROCKETMQ DELAYED CANCELLATION
+delayLevel=4 (30 seconds); two independent H2 orders
+CREATE orderId=U-20261128_R1 status=UNPAID
+CREATE orderId=P-20261128_R1 status=UNPAID
+PAY    orderId=P-20261128_R1 status=PAID
+Waiting 10 seconds to check that delivery is delayed...
+AT 10s orderId=U-20261128_R1 status=UNPAID receipt=NONE
+AT 10s orderId=P-20261128_R1 status=PAID receipt=NONE
+Waiting for the Broker's real delayed delivery...
+
+题一 超时取消与已支付保护
+截图文件：截图/题一延迟取消/02_超时取消与已支付保护.png
+
+lab$ LAB_RUN_ID=20261128_R1 python3 -u scripts/verify_delay.py 验证日志/delay-result.json | tee 验证日志/delay-console.txt
+TASK 1  REAL ROCKETMQ DELAYED CANCELLATION
+delayLevel=4 (30 seconds); two independent H2 orders
+CREATE orderId=U-20261128_R1 status=UNPAID
+CREATE orderId=P-20261128_R1 status=UNPAID
+PAY    orderId=P-20261128_R1 status=PAID
+Waiting 10 seconds to check that delivery is delayed...
+AT 10s orderId=U-20261128_R1 status=UNPAID receipt=NONE
+AT 10s orderId=P-20261128_R1 status=PAID receipt=NONE
+Waiting for the Broker's real delayed delivery...
+RECEIVE orderId=U-20261128_R1 elapsedMs=30945 UNPAID->CANCELLED cancelled=true
+RECEIVE orderId=P-20261128_R1 elapsedMs=30400 PAID->PAID cancelled=false
+FINAL unpaid=CANCELLED paid=PAID
+PASS real delay >= 30000ms; unpaid cancelled; paid preserved
+lab$
+
+题二 三个订单消费顺序验证
+截图文件：截图/题二顺序消息/01_三个订单消费顺序验证.png
+
+lab$ LAB_RUN_ID=20261128_R1 python3 -u scripts/verify_sequence.py 验证日志/sequence-result.json | tee 验证日志/sequence-console.txt
+TASK 2  REAL ROCKETMQ ORDERLY CONSUMPTION
+Producer hashKey=orderId; Consumer consumeMode=ORDERLY
+Sending 3 orders concurrently; each sends CREATE -> PAY -> SHIP
+SEND orderId=SEQ-20261128_R1-A queueId=0 seq=1,2,3
+SEND orderId=SEQ-20261128_R1-B queueId=3 seq=1,2,3
+SEND orderId=SEQ-20261128_R1-C queueId=2 seq=1,2,3
+RECV SEQ-20261128_R1-A seq=1 CREATE queueId=0 offset=0
+RECV SEQ-20261128_R1-A seq=2 PAY    queueId=0 offset=1
+RECV SEQ-20261128_R1-A seq=3 SHIP   queueId=0 offset=2
+RECV SEQ-20261128_R1-B seq=1 CREATE queueId=3 offset=0
+RECV SEQ-20261128_R1-B seq=2 PAY    queueId=3 offset=1
+RECV SEQ-20261128_R1-B seq=3 SHIP   queueId=3 offset=2
+RECV SEQ-20261128_R1-C seq=1 CREATE queueId=2 offset=0
+RECV SEQ-20261128_R1-C seq=2 PAY    queueId=2 offset=1
+RECV SEQ-20261128_R1-C seq=3 SHIP   queueId=2 offset=2
+PASS all 3 orders: CREATE -> PAY -> SHIP in actual arrival order
+PASS each order stays on one queue with increasing offsets
+lab$
+
+题二 Consumer 实际接收日志
+截图文件：截图/题二顺序消息/02_Consumer实际接收日志.png
+
+lab$ grep ORDERLY_RECEIVED 验证日志/application-console.txt | sed 's/.*ORDERLY_RECEIVED/ORDERLY_RECEIVED/'
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-B seq=1 event=CREATE queueId=3 queueOffset=0 msgId=AC1E52011ACC5CB0D9028FE481740003
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-A seq=1 event=CREATE queueId=0 queueOffset=0 msgId=AC1E52011ACC5CB0D9028FE481700002
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-B seq=2 event=PAY queueId=3 queueOffset=1 msgId=AC1E52011ACC5CB0D9028FE481840007
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-A seq=2 event=PAY queueId=0 queueOffset=1 msgId=AC1E52011ACC5CB0D9028FE481830006
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-B seq=3 event=SHIP queueId=3 queueOffset=2 msgId=AC1E52011ACC5CB0D9028FE4818C000A
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-A seq=3 event=SHIP queueId=0 queueOffset=2 msgId=AC1E52011ACC5CB0D9028FE4818B0009
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-C seq=1 event=CREATE queueId=2 queueOffset=0 msgId=AC1E52011ACC5CB0D9028FE481780004
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-C seq=2 event=PAY queueId=2 queueOffset=1 msgId=AC1E52011ACC5CB0D9028FE481820005
+ORDERLY_RECEIVED orderId=SEQ-20261128_R1-C seq=3 event=SHIP queueId=2 queueOffset=2 msgId=AC1E52011ACC5CB0D9028FE481890008
+lab$

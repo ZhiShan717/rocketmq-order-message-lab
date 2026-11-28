@@ -1,0 +1,12 @@
+lab$ /usr/lib/jvm/java-21-openjdk-amd64/bin/java -version; cat 验证日志/build-summary.txt
+openjdk version "21.0.13.0.3" 2026-10-24
+OpenJDK Runtime Environment (build 21.0.13.0.3+1-1-26.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-26.04.1-Ubuntu, mixed mode, sharing)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.265 s - in com.example.ordermq.MessageJsonTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.897 s - in com.example.ordermq.OrderRepositoryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s - in com.example.ordermq.SequenceTrackerTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  04:43 min
+[INFO] Finished at: 2026-11-28T22:32:07+08:00
+lab$

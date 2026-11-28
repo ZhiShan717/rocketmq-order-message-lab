@@ -1,0 +1,157 @@
+{
+  "runId": "20261128_R1",
+  "sent": [
+    [
+      {
+        "orderId": "SEQ-20261128_R1-A",
+        "seq": 1,
+        "event": "CREATE",
+        "queueId": 0,
+        "queueOffset": 0,
+        "msgId": "AC1E52011ACC5CB0D9028FE481700002"
+      },
+      {
+        "orderId": "SEQ-20261128_R1-A",
+        "seq": 2,
+        "event": "PAY",
+        "queueId": 0,
+        "queueOffset": 1,
+        "msgId": "AC1E52011ACC5CB0D9028FE481830006"
+      },
+      {
+        "orderId": "SEQ-20261128_R1-A",
+        "seq": 3,
+        "event": "SHIP",
+        "queueId": 0,
+        "queueOffset": 2,
+        "msgId": "AC1E52011ACC5CB0D9028FE4818B0009"
+      }
+    ],
+    [
+      {
+        "orderId": "SEQ-20261128_R1-B",
+        "seq": 1,
+        "event": "CREATE",
+        "queueId": 3,
+        "queueOffset": 0,
+        "msgId": "AC1E52011ACC5CB0D9028FE481740003"
+      },
+      {
+        "orderId": "SEQ-20261128_R1-B",
+        "seq": 2,
+        "event": "PAY",
+        "queueId": 3,
+        "queueOffset": 1,
+        "msgId": "AC1E52011ACC5CB0D9028FE481840007"
+      },
+      {
+        "orderId": "SEQ-20261128_R1-B",
+        "seq": 3,
+        "event": "SHIP",
+        "queueId": 3,
+        "queueOffset": 2,
+        "msgId": "AC1E52011ACC5CB0D9028FE4818C000A"
+      }
+    ],
+    [
+      {
+        "orderId": "SEQ-20261128_R1-C",
+        "seq": 1,
+        "event": "CREATE",
+        "queueId": 2,
+        "queueOffset": 0,
+        "msgId": "AC1E52011ACC5CB0D9028FE481780004"
+      },
+      {
+        "orderId": "SEQ-20261128_R1-C",
+        "seq": 2,
+        "event": "PAY",
+        "queueId": 2,
+        "queueOffset": 1,
+        "msgId": "AC1E52011ACC5CB0D9028FE481820005"
+      },
+      {
+        "orderId": "SEQ-20261128_R1-C",
+        "seq": 3,
+        "event": "SHIP",
+        "queueId": 2,
+        "queueOffset": 2,
+        "msgId": "AC1E52011ACC5CB0D9028FE481890008"
+      }
+    ]
+  ],
+  "snapshots": {
+    "SEQ-20261128_R1-A": {
+      "orderId": "SEQ-20261128_R1-A",
+      "complete": true,
+      "received": [
+        {
+          "seq": 1,
+          "event": "CREATE",
+          "queueId": 0,
+          "queueOffset": 0
+        },
+        {
+          "seq": 2,
+          "event": "PAY",
+          "queueId": 0,
+          "queueOffset": 1
+        },
+        {
+          "seq": 3,
+          "event": "SHIP",
+          "queueId": 0,
+          "queueOffset": 2
+        }
+      ]
+    },
+    "SEQ-20261128_R1-B": {
+      "orderId": "SEQ-20261128_R1-B",
+      "complete": true,
+      "received": [
+        {
+          "seq": 1,
+          "event": "CREATE",
+          "queueId": 3,
+          "queueOffset": 0
+        },
+        {
+          "seq": 2,
+          "event": "PAY",
+          "queueId": 3,
+          "queueOffset": 1
+        },
+        {
+          "seq": 3,
+          "event": "SHIP",
+          "queueId": 3,
+          "queueOffset": 2
+        }
+      ]
+    },
+    "SEQ-20261128_R1-C": {
+      "orderId": "SEQ-20261128_R1-C",
+      "complete": true,
+      "received": [
+        {
+          "seq": 1,
+          "event": "CREATE",
+          "queueId": 2,
+          "queueOffset": 0
+        },
+        {
+          "seq": 2,
+          "event": "PAY",
+          "queueId": 2,
+          "queueOffset": 1
+        },
+        {
+          "seq": 3,
+          "event": "SHIP",
+          "queueId": 2,
+          "queueOffset": 2
+        }
+      ]
+    }
+  }
+}

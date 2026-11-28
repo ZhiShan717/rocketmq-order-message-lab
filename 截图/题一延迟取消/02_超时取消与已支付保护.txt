@@ -1,0 +1,15 @@
+lab$ LAB_RUN_ID=20261128_R1 python3 -u scripts/verify_delay.py 验证日志/delay-result.json | tee 验证日志/delay-console.txt
+TASK 1  REAL ROCKETMQ DELAYED CANCELLATION
+delayLevel=4 (30 seconds); two independent H2 orders
+CREATE orderId=U-20261128_R1 status=UNPAID
+CREATE orderId=P-20261128_R1 status=UNPAID
+PAY    orderId=P-20261128_R1 status=PAID
+Waiting 10 seconds to check that delivery is delayed...
+AT 10s orderId=U-20261128_R1 status=UNPAID receipt=NONE
+AT 10s orderId=P-20261128_R1 status=PAID receipt=NONE
+Waiting for the Broker's real delayed delivery...
+RECEIVE orderId=U-20261128_R1 elapsedMs=30945 UNPAID->CANCELLED cancelled=true
+RECEIVE orderId=P-20261128_R1 elapsedMs=30400 PAID->PAID cancelled=false
+FINAL unpaid=CANCELLED paid=PAID
+PASS real delay >= 30000ms; unpaid cancelled; paid preserved
+lab$

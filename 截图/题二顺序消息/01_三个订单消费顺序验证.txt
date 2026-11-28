@@ -1,0 +1,19 @@
+lab$ LAB_RUN_ID=20261128_R1 python3 -u scripts/verify_sequence.py 验证日志/sequence-result.json | tee 验证日志/sequence-console.txt
+TASK 2  REAL ROCKETMQ ORDERLY CONSUMPTION
+Producer hashKey=orderId; Consumer consumeMode=ORDERLY
+Sending 3 orders concurrently; each sends CREATE -> PAY -> SHIP
+SEND orderId=SEQ-20261128_R1-A queueId=0 seq=1,2,3
+SEND orderId=SEQ-20261128_R1-B queueId=3 seq=1,2,3
+SEND orderId=SEQ-20261128_R1-C queueId=2 seq=1,2,3
+RECV SEQ-20261128_R1-A seq=1 CREATE queueId=0 offset=0
+RECV SEQ-20261128_R1-A seq=2 PAY    queueId=0 offset=1
+RECV SEQ-20261128_R1-A seq=3 SHIP   queueId=0 offset=2
+RECV SEQ-20261128_R1-B seq=1 CREATE queueId=3 offset=0
+RECV SEQ-20261128_R1-B seq=2 PAY    queueId=3 offset=1
+RECV SEQ-20261128_R1-B seq=3 SHIP   queueId=3 offset=2
+RECV SEQ-20261128_R1-C seq=1 CREATE queueId=2 offset=0
+RECV SEQ-20261128_R1-C seq=2 PAY    queueId=2 offset=1
+RECV SEQ-20261128_R1-C seq=3 SHIP   queueId=2 offset=2
+PASS all 3 orders: CREATE -> PAY -> SHIP in actual arrival order
+PASS each order stays on one queue with increasing offsets
+lab$
